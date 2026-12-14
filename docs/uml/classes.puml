@@ -1,0 +1,44 @@
+@startuml classes
+skinparam classAttributeIconSize 0
+package "auth-service (authdb)" {
+  enum Role { ADMIN\nENSEIGNANT\nETUDIANT }
+  class AppUser {
+    -id: Long
+    -username: String
+    -email: String
+    -nomComplet: String
+    -passwordHash: String
+    -role: Role
+    -etudiantId: Long
+    -actif: boolean
+  }
+  AppUser --> Role
+}
+package "academic-service (academicdb)" {
+  class Filiere { -id: Long\n-code: String\n-nom: String\n-departement: String }
+  class Matiere { -id: Long\n-code: String\n-intitule: String\n-coefficient: double\n-semestre: String\n-enseignantId: Long\n-enseignantNom: String }
+  class Etudiant { -id: Long\n-cne: String\n-nom: String\n-prenom: String\n-email: String\n-dateNaissance: LocalDate\n-promotion: String\n-userId: Long }
+  Filiere "1" <-- "*" Matiere
+  Filiere "1" <-- "*" Etudiant
+}
+package "notes-service (notesdb)" {
+  class Note { -id: Long\n-etudiantId: Long\n-matiereId: Long\n-filiereId: Long\n-semestre: String\n-anneeUniversitaire: String\n-noteControle: Double\n-noteExamen: Double\n-noteRattrapage: Double\n-noteFinale: Double\n-verrouille: boolean }
+  class NoteHistorique { -noteId: Long\n-anciennesValeurs: String\n-nouvellesValeurs: String\n-motif: String\n-modifiePar: String\n-dateModification: Instant }
+  class NoteCalculator { +calculer(cc, examen, rattrapage): Double }
+  Note "1" <.. "*" NoteHistorique
+}
+package "resultats-service (resultatsdb)" {
+  enum Decision { ADMIS\nRATTRAPAGE\nAJOURNE\nINCOMPLET }
+  enum Statut { BROUILLON\nPUBLIE }
+  class Resultat { -etudiantId: Long\n-semestre: String\n-anneeUniversitaire: String\n-moyenne: Double\n-mention: String\n-decision: Decision\n-rang: Integer\n-complet: boolean\n-statut: Statut }
+  class ResultatLigne { -matiereId: Long\n-coefficient: double\n-noteFinale: Double\n-statut: String }
+  class Deliberation { +deliberer(r, lignes)\n+{static} classer(resultats)\n+{static} mention(moyenne) }
+  Resultat "1" *-- "*" ResultatLigne
+  Resultat --> Decision
+  Resultat --> Statut
+}
+Etudiant ..> AppUser : userId (REST)
+Note ..> Etudiant : etudiantId (REST)
+Note ..> Matiere : matiereId (REST)
+Resultat ..> Etudiant : etudiantId (REST)
+@enduml

@@ -1,0 +1,20 @@
+@startuml sequence-publication
+actor Administrateur as A
+participant "API Gateway" as G
+participant "resultats-service" as R
+participant "academic-service" as C
+participant "notes-service" as N
+A -> G : POST /api/resultats/calculer
+G -> G : vérifier JWT, injecter X-User-*
+G -> R : POST /api/resultats/calculer
+R -> C : GET filière, matières, étudiants
+R -> N : GET /api/notes?filiereId&semestre&annee
+R -> R : moyennes pondérées, décisions, mentions, rangs
+R --> A : 200 (BROUILLON)
+A -> G : POST /api/resultats/publier
+G -> R : POST /api/resultats/publier
+R -> N : POST /api/notes/verrouillage (true)
+N --> R : notesConcernees
+R -> R : statut = PUBLIE
+R --> A : 200
+@enduml

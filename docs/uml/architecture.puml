@@ -1,0 +1,38 @@
+@startuml architecture
+node "Navigateur" { [Frontend React] }
+node "Docker" {
+  [Nginx :3000] as N
+  [API Gateway :8080] as G
+  [Eureka :8761] as E
+  [auth-service] as A
+  [academic-service] as C
+  [notes-service] as T
+  [resultats-service] as R
+  database "PostgreSQL" {
+    [authdb]
+    [academicdb]
+    [notesdb]
+    [resultatsdb]
+  }
+}
+[Frontend React] --> N
+N --> G : /api/**
+G --> A
+G --> C
+G --> T
+G --> R
+C --> A : REST
+C --> T : REST
+T --> C : REST
+R --> C : REST
+R --> T : REST
+A ..> E
+C ..> E
+T ..> E
+R ..> E
+G ..> E
+A --> [authdb]
+C --> [academicdb]
+T --> [notesdb]
+R --> [resultatsdb]
+@enduml

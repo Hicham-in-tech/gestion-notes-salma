@@ -1,0 +1,49 @@
+server:
+  port: ${PORT:8084}
+
+spring:
+  application:
+    name: resultats-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:resultatsdb}
+    username: ${DB_USER:notes}
+    password: ${DB_PASSWORD:notes}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  resultats:
+    seuil-validation: 10
+    note-eliminatoire: 5
+    seuil-ajourne: 7
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+# Profil "h2" : base en memoire, aucun PostgreSQL requis (demo rapide / Windows sans Docker)
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:resultatsdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:

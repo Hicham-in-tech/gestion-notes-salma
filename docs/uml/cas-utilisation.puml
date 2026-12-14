@@ -1,0 +1,43 @@
+@startuml cas-utilisation
+left to right direction
+skinparam packageStyle rectangle
+actor "Administrateur" as A
+actor "Enseignant" as E
+actor "Étudiant" as S
+rectangle "Gestion des notes et des résultats" {
+  usecase "S'authentifier" as UC0
+  usecase "Gérer les utilisateurs" as UC1
+  usecase "Gérer les filières" as UC2
+  usecase "Gérer les matières" as UC3
+  usecase "Gérer les étudiants" as UC4
+  usecase "Saisir les notes" as UC5
+  usecase "Modifier une note (motif)" as UC6
+  usecase "Consulter l'historique" as UC7
+  usecase "Statistiques d'une matière" as UC8
+  usecase "Calculer les moyennes / résultats" as UC9
+  usecase "Publier / dépublier les résultats" as UC10
+  usecase "Consulter les résultats de la promotion" as UC11
+  usecase "Consulter ses résultats publiés" as UC12
+}
+A --> UC0
+A --> UC1
+A --> UC2
+A --> UC3
+A --> UC4
+A --> UC5
+A --> UC6
+A --> UC8
+A --> UC9
+A --> UC10
+A --> UC11
+E --> UC0
+E --> UC5
+E --> UC6
+E --> UC8
+E --> UC11
+S --> UC0
+S --> UC12
+UC6 ..> UC7 : <<include>>
+UC10 ..> UC9 : <<include>>
+UC5 ..> UC0 : <<include>>
+@enduml
